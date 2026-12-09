@@ -1,0 +1,215 @@
+1/7 Creating schema...
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 7
+CREATE TABLE
+INSERT 0 2
+2/7 Loading data...
+SET
+COPY 94151
+COPY 25756
+COPY 90252
+  table_name   | rows  
+---------------+-------
+ raw_laus      | 25756
+ raw_income    | 90252
+ raw_president | 94151
+(3 rows)
+
+3/7 Cleaning...
+SET
+SELECT 21783
+ALTER TABLE
+SELECT 25756
+ALTER TABLE
+4/7 Running data quality checks...
+SET
+--- Check 1: counties per election year (expect ~3,100 each year)
+ year | counties 
+------+----------
+ 2000 |     3111
+ 2004 |     3112
+ 2008 |     3112
+ 2012 |     3112
+ 2016 |     3112
+ 2020 |     3112
+ 2024 |     3112
+(7 rows)
+
+--- Check 2: national Democratic two-party share (compare to official results)
+ year | dem_two_party_pct 
+------+-------------------
+ 2000 |             50.31
+ 2004 |             48.79
+ 2008 |             53.72
+ 2012 |             52.03
+ 2016 |             51.13
+ 2020 |             52.28
+ 2024 |             49.26
+(7 rows)
+
+--- Check 3: election counties with no unemployment data, by state
+    (Connecticut is expected: BLS now reports CT by planning region, not county)
+ state_po | missing_county_years 
+----------+----------------------
+ CT       |                   56
+(1 row)
+
+--- Check 4: counties with unemployment but no income data, by state
+    (Virginia is expected: BEA combines some independent cities with counties)
+ state_fips | missing_county_years 
+------------+----------------------
+ 72         |                  624
+ 51         |                  408
+ 09         |                   63
+ 15         |                    8
+ 02         |                    1
+ 08         |                    1
+(6 rows)
+
+--- Check 5: impossible values (should return no rows)
+ problem | count 
+---------+-------
+(0 rows)
+
+5/7 Building analysis views...
+SET
+CREATE VIEW
+CREATE TABLE
+INSERT 0 6
+CREATE VIEW
+CREATE VIEW
+6/7 Answering the research questions...
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+=== Q1: local unemployment change vs. swing against the incumbent, by year
+ year | counties | corr_unemp | swing_pts_per_1pt_unemp | r_squared 
+------+----------+------------+-------------------------+-----------
+ 2004 |     3025 |     -0.020 |                   -0.07 |     0.000
+ 2008 |     3020 |     -0.056 |                   -0.22 |     0.003
+ 2012 |     3004 |      0.154 |                    0.33 |     0.024
+ 2016 |     3002 |     -0.044 |                   -0.12 |     0.002
+ 2020 |     3022 |     -0.326 |                   -0.92 |     0.107
+ 2024 |     3014 |      0.014 |                    0.03 |     0.000
+(6 rows)
+
+=== Q2: same, within states
+ year | corr_within_state | swing_pts_per_1pt_unemp 
+------+-------------------+-------------------------
+ 2004 |            -0.071 |                   -0.24
+ 2008 |            -0.082 |                   -0.33
+ 2012 |            -0.017 |                   -0.03
+ 2016 |             0.097 |                    0.32
+ 2020 |            -0.355 |                   -1.15
+ 2024 |             0.078 |                    0.23
+(6 rows)
+
+=== Q3: swing by economic-pain quintile
+ year | pain_quintile | counties | avg_unemp_change | weighted_rel_swing_pts 
+------+---------------+----------+------------------+------------------------
+ 2004 |             1 |      605 |            -0.08 |                   0.07
+ 2004 |             2 |      605 |             0.82 |                  -0.25
+ 2004 |             3 |      605 |             1.27 |                   0.07
+ 2004 |             4 |      605 |             1.74 |                  -1.42
+ 2004 |             5 |      605 |             2.85 |                  -1.86
+ 2008 |             1 |      604 |            -1.52 |                  -1.22
+ 2008 |             2 |      604 |            -0.48 |                  -1.29
+ 2008 |             3 |      604 |             0.14 |                  -2.08
+ 2008 |             4 |      604 |             0.75 |                  -2.05
+ 2008 |             5 |      604 |             1.96 |                  -2.43
+ 2012 |             1 |      601 |             0.15 |                   0.41
+ 2012 |             2 |      601 |             1.19 |                   0.34
+ 2012 |             3 |      601 |             1.92 |                   1.10
+ 2012 |             4 |      601 |             2.65 |                   1.75
+ 2012 |             5 |      600 |             4.19 |                   2.54
+ 2016 |             1 |      601 |            -5.20 |                   4.45
+ 2016 |             2 |      601 |            -3.54 |                   5.01
+ 2016 |             3 |      600 |            -2.59 |                   5.97
+ 2016 |             4 |      600 |            -1.59 |                   5.77
+ 2016 |             5 |      600 |            -0.02 |                   2.45
+ 2020 |             1 |      605 |            -2.66 |                   1.09
+ 2020 |             2 |      605 |            -1.60 |                  -0.16
+ 2020 |             3 |      604 |            -1.17 |                  -0.38
+ 2020 |             4 |      604 |            -0.80 |                  -1.13
+ 2020 |             5 |      604 |            -0.27 |                  -2.27
+ 2024 |             1 |      603 |            -1.26 |                  -0.14
+ 2024 |             2 |      603 |            -0.36 |                  -0.25
+ 2024 |             3 |      603 |             0.04 |                   0.05
+ 2024 |             4 |      603 |             0.42 |                  -0.45
+ 2024 |             5 |      602 |             1.03 |                  -1.44
+(30 rows)
+
+=== Q4: unemployment vs. income growth
+ year | corr_unemp | corr_income_growth 
+------+------------+--------------------
+ 2004 |     -0.014 |              0.041
+ 2008 |     -0.050 |              0.034
+ 2012 |      0.158 |             -0.121
+ 2016 |     -0.049 |              0.153
+ 2020 |     -0.329 |              0.109
+ 2024 |      0.016 |             -0.007
+(6 rows)
+
+=== Q5: before vs. after 2016
+    era    | county_elections | corr_unemp | swing_pts_per_1pt_unemp 
+-----------+------------------+------------+-------------------------
+ 2004-2012 |             9049 |      0.017 |                    0.05
+ 2016-2024 |             9038 |     -0.085 |                   -0.23
+(2 rows)
+
+=== Q6: biggest surprises
+ year | surprise_rank | county_name | state_po | unemp_change | incumbent_swing_pts | residual_pts 
+------+---------------+-------------+----------+--------------+---------------------+--------------
+ 2004 |             1 | TRAVIS      | TX       |          2.1 |               -10.1 |        -12.1
+ 2004 |             2 | BOULDER     | CO       |          2.5 |                -9.3 |        -11.3
+ 2004 |             3 | MISSOULA    | MT       |         -0.1 |                -8.4 |        -10.6
+ 2004 |             4 | HUMBOLDT    | CA       |          0.7 |                -7.9 |        -10.0
+ 2004 |             5 | RICHMOND    | NY       |          1.3 |                 9.9 |          7.8
+ 2008 |             1 | HONOLULU    | HI       |          0.4 |               -19.4 |        -16.3
+ 2008 |             2 | MAUI        | HI       |          1.5 |               -16.8 |        -13.4
+ 2008 |             3 | TIPPECANOE  | IN       |         -0.1 |               -15.6 |        -12.6
+ 2008 |             4 | CAMERON     | TX       |         -2.1 |               -15.1 |        -12.5
+ 2008 |             5 | HAWAII      | HI       |          1.7 |               -15.9 |        -12.5
+ 2012 |             1 | QUEENS      | NY       |          3.4 |                 5.5 |          8.0
+ 2012 |             2 | HUDSON      | NJ       |          2.7 |                 4.8 |          7.5
+ 2012 |             3 | SALT LAKE   | UT       |          1.5 |               -10.5 |         -7.4
+ 2012 |             4 | RICHMOND    | NY       |          4.6 |                 5.1 |          7.2
+ 2012 |             5 | JEFFERSON   | LA       |          2.1 |                 4.2 |          7.1
+ 2016 |             1 | SALT LAKE   | UT       |         -1.5 |                16.5 |         22.6
+ 2016 |             2 | DAVIS       | UT       |         -1.3 |                13.2 |         19.3
+ 2016 |             3 | UTAH        | UT       |         -1.4 |                11.9 |         18.0
+ 2016 |             4 | ARLINGTON   | VA       |         -0.7 |                11.8 |         18.0
+ 2016 |             5 | WEBER       | UT       |         -2.0 |                 9.7 |         15.7
+ 2020 |             1 | WEBB        | TX       |         -1.3 |                14.8 |         15.4
+ 2020 |             2 | HIDALGO     | TX       |         -1.6 |                12.3 |         12.7
+ 2020 |             3 | MIAMI-DADE  | FL       |         -2.5 |                11.4 |         10.9
+ 2020 |             4 | CAMERON     | TX       |         -1.7 |                10.2 |         10.4
+ 2020 |             5 | IMPERIAL    | CA       |         -3.5 |                 9.5 |          8.1
+ 2024 |             1 | WEBB        | TX       |          0.3 |               -12.9 |        -11.1
+ 2024 |             2 | IMPERIAL    | CA       |         -2.7 |               -12.9 |        -11.1
+ 2024 |             3 | BRONX       | NY       |          1.2 |               -11.3 |         -9.6
+ 2024 |             4 | QUEENS      | NY       |          0.9 |               -10.5 |         -8.8
+ 2024 |             5 | EL PASO     | TX       |          0.4 |               -10.2 |         -8.5
+(30 rows)
+
+7/7 Exporting results...
+SET
+COPY 6
+COPY 6
+COPY 30
+COPY 6
+COPY 2
+COPY 30
+COPY 18087
+Results written to results/
+Done.

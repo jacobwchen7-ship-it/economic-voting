@@ -1,0 +1,9 @@
+# Raw and cleaned downloads are large and public - link to sources instead of committing them
+data/raw/*
+data/clean/*
+!data/raw/.gitkeep
+!data/clean/.gitkeep
+
+.DS_Store
+__pycache__/
+.venv/
